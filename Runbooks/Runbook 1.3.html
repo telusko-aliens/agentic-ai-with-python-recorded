@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 1.3 Runbook</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* On-screen runbook: one dark column of numbered steps, built to be shared on camera. Single theme by choice. */
+:root {
+  --bg: #0b0e14; --panel: #121826; --line: #1f2633; --ink: #e6e9ef; --muted: #8b95a7; --accent: #6ea8ff;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.title span { color: var(--accent); }
+main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 80px; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 10px 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.num { font: 700 22px/1.4 var(--font-mono); color: var(--accent); }
+.head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.label { font-size: 21px; font-weight: 600; line-height: 1.4; }
+pre { grid-column: 2; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; overflow-x: auto; font: 19px/1.6 var(--font-mono); color: var(--ink); }
+button { font: 600 14px var(--font-body); padding: 7px 14px; border-radius: 7px; border: 1px solid #2b3445; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { color: var(--accent); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hljs-keyword, .hljs-built_in, .hljs-meta { color: #ff7b72; }
+.hljs-string { color: #a5d6ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
+.hljs-title, .hljs-title.function_ { color: #d2a8ff; }
+.hljs-attr, .hljs-variable, .hljs-section { color: #ffa657; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } pre { grid-column: 1; font-size: 15px; } .label { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><p class="title"><span>Runbook</span> · 1.3 Running Models Locally: Ollama, Model Choices, and Quantization</p><button id="fs">Full screen</button></div></header>
+<main id="steps"></main>
+<script>
+const STEPS = [{"label": "Check that Ollama is installed", "lang": "bash", "code": "ollama --version"}, {"label": "Download the model", "lang": "bash", "code": "ollama pull llama3.2:3b"}, {"label": "Chat in the terminal (type /bye to exit)", "lang": "bash", "code": "ollama run llama3.2:3b"}, {"label": "Models on your disk", "lang": "bash", "code": "ollama list"}, {"label": "Models in memory right now", "lang": "bash", "code": "ollama ps"}, {"label": "Open in the browser", "lang": "plaintext", "code": "http://localhost:11434"}, {"label": "New file: local_chat.py", "lang": "python", "code": "import time\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url=\"http://localhost:11434/v1\",\n    api_key=\"ollama\",  # the client needs a value, Ollama ignores it\n)\n\nstart = time.perf_counter()\nresponse = client.chat.completions.create(\n    model=\"llama3.2:3b\",\n    messages=[\n        {\"role\": \"user\", \"content\": \"Explain what an API is in one sentence.\"}\n    ],\n)\nseconds = time.perf_counter() - start\n\nprint(\"model :\", response.model)\nprint(\"answer:\", response.choices[0].message.content)\nprint(\"tokens:\", response.usage.prompt_tokens, \"in,\", response.usage.completion_tokens, \"out\")\nprint(\"time  :\", round(seconds, 1), \"seconds\")"}, {"label": "Run it (twice, then with Wi-Fi off)", "lang": "bash", "code": "uv run local_chat.py"}, {"label": "Model details", "lang": "bash", "code": "ollama show llama3.2:3b"}, {"label": "New file: quant_by_hand.py", "lang": "python", "code": "# Quantization by hand: store 4 weights with fewer bits\nweights = [0.12, -0.53, 0.91, -0.07]\n\n\ndef quantize(values, bits):\n    levels = 2 ** (bits - 1) - 1                 # 8 bits: 127, 4 bits: 7, 2 bits: 1\n    scale = max(abs(v) for v in values) / levels\n    stored = [round(v / scale) for v in values]  # small whole numbers, saved on disk\n    back = [round(s * scale, 2) for s in stored] # what the model uses when it runs\n    return stored, back\n\n\nfor bits in (8, 4, 2):\n    stored, back = quantize(weights, bits)\n    error = max(abs(w - b) for w, b in zip(weights, back))\n    print(f\"{bits} bits | stored {stored} | back {back} | worst error {error:.2f}\")"}, {"label": "Run it", "lang": "bash", "code": "uv run quant_by_hand.py"}, {"label": "New file: model_memory.py", "lang": "python", "code": "# How much memory does a model need? parameters x bits / 8\nparams = 3.2e9  # llama3.2:3b has about 3.2 billion weights\n\nfor name, bits in [(\"fp16\", 16), (\"q8_0\", 8), (\"q4_K_M\", 4)]:\n    gb = params * bits / 8 / 1e9\n    print(f\"{name:7} {bits:2} bits per weight -> about {gb:.1f} GB\")"}, {"label": "Run it", "lang": "bash", "code": "uv run model_memory.py"}, {"label": "Break it: in local_chat.py, change the model line to this", "lang": "python", "code": "    model=\"llama3.2:1b\","}, {"label": "Run it", "lang": "bash", "code": "uv run local_chat.py"}, {"label": "Fix: download the model first", "lang": "bash", "code": "ollama pull llama3.2:1b"}, {"label": "Run it again", "lang": "bash", "code": "uv run local_chat.py"}];
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? "Copied" : "Select the code to copy";
+  setTimeout(() => { btn.textContent = "Copy"; }, ok ? 1500 : 3000);
+}
+const main = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "step";
+  el.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="head"><span class="label"></span><button>Copy</button></div><pre><code></code></pre>`;
+  el.querySelector(".label").textContent = s.label;
+  const code = el.querySelector("code");
+  code.textContent = s.code;
+  if (s.lang !== "plaintext") code.className = "language-" + s.lang;
+  el.querySelector("button").addEventListener("click", e => copyText(s.code, e.target));
+  main.appendChild(el);
+});
+try { if (window.hljs) document.querySelectorAll("code[class]").forEach(c => hljs.highlightElement(c)); } catch (e) {}
+const fs = document.getElementById("fs");
+fs.addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { fs.textContent = "Full screen blocked here"; });
+  } catch (e) { fs.textContent = "Full screen blocked here"; }
+});
+document.addEventListener("fullscreenchange", () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+</script>
+</body>
+</html>

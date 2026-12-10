@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 1.5 Runbook</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* On-screen runbook: one dark column of numbered steps, built to be shared on camera. Single theme by choice. */
+:root {
+  --bg: #0b0e14; --panel: #121826; --line: #1f2633; --ink: #e6e9ef; --muted: #8b95a7; --accent: #6ea8ff;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.title span { color: var(--accent); }
+main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 80px; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 10px 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.num { font: 700 22px/1.4 var(--font-mono); color: var(--accent); }
+.head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.label { font-size: 21px; font-weight: 600; line-height: 1.4; }
+pre { grid-column: 2; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; overflow-x: auto; font: 19px/1.6 var(--font-mono); color: var(--ink); }
+button { font: 600 14px var(--font-body); padding: 7px 14px; border-radius: 7px; border: 1px solid #2b3445; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { color: var(--accent); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hljs-keyword, .hljs-built_in, .hljs-meta { color: #ff7b72; }
+.hljs-string { color: #a5d6ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
+.hljs-title, .hljs-title.function_ { color: #d2a8ff; }
+.hljs-attr, .hljs-variable, .hljs-section { color: #ffa657; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } pre { grid-column: 1; font-size: 15px; } .label { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><p class="title"><span>Runbook</span> · 1.5 Tokens and Tokenization in Depth</p><button id="fs">Full screen</button></div></header>
+<main id="steps"></main>
+<script>
+const STEPS = [{"label": "Add tiktoken (OpenAI's tokenizer)", "lang": "bash", "code": "uv add tiktoken"}, {"label": "New file: see_tokens.py", "lang": "python", "code": "import tiktoken\n\nenc = tiktoken.get_encoding(\"o200k_base\")   # OpenAI's tokenizer: GPT-4o up to GPT-6.2\n\n\ndef show(text):\n    ids = enc.encode(text)\n    pieces = [enc.decode([i]) for i in ids]\n    print(repr(text))\n    print(\"   count: \", len(ids))\n    print(\"   pieces:\", \" | \".join(repr(p) for p in pieces))\n    print(\"   ids:   \", ids)\n    print()\n\n\nfor text in [\n    \"The capital of France is Paris\",\n    \"Paris\",\n    \"paris\",\n    \"Telusko\",\n    \"Navin Reddy\",\n]:\n    show(text)"}, {"label": "Run it", "lang": "bash", "code": "uv run see_tokens.py"}, {"label": "Break it: change the tokenizer line to", "lang": "python", "code": "enc = tiktoken.get_encoding(\"cl100k_base\")   # GPT-4's older tokenizer"}, {"label": "Run it again, then change it back to o200k_base", "lang": "bash", "code": "uv run see_tokens.py"}, {"label": "Add tokenizers (Hugging Face)", "lang": "bash", "code": "uv add tokenizers"}, {"label": "New file: gemma_tokens.py", "lang": "python", "code": "from tokenizers import Tokenizer\n\n# Downloads Gemma 4's tokenizer.json once (about 32 MB), then works offline\ntok = Tokenizer.from_pretrained(\"google/gemma-4-E2B-it\")\nprint(f\"Gemma 4 vocabulary: {tok.get_vocab_size():,} tokens\\n\")\n\n\ndef show(text):\n    enc = tok.encode(text, add_special_tokens=False)    # just our text, no <bos>\n    pieces = [t.replace(\"▁\", \" \") for t in enc.tokens]  # Gemma writes a space as ▁\n    print(repr(text))\n    print(\"   count: \", len(enc.ids))\n    print(\"   pieces:\", \" | \".join(repr(p) for p in pieces))\n    print(\"   ids:   \", enc.ids)\n    print()\n\n\nfor text in [\n    \"The capital of France is Paris\",\n    \"Paris\",\n    \"paris\",\n    \"Telusko\",\n    \"Navin Reddy\",\n]:\n    show(text)"}, {"label": "Run it", "lang": "bash", "code": "uv run gemma_tokens.py"}, {"label": "New file: token_tax.py", "lang": "python", "code": "import tiktoken\nfrom tokenizers import Tokenizer\n\ngpt4 = tiktoken.get_encoding(\"cl100k_base\")    # GPT-4 (2023)\ngpt6 = tiktoken.get_encoding(\"o200k_base\")     # GPT-4o up to GPT-6.2\ngemma = Tokenizer.from_pretrained(\"google/gemma-4-E2B-it\")\n\nPAIRS = [\n    (\"What is the capital of India?\",\n     \"भारत की राजधानी क्या है?\"),\n    (\"I am learning artificial intelligence with Python.\",\n     \"मैं पायथन के साथ आर्टिफिशियल इंटेलिजेंस सीख रहा हूँ।\"),\n]\n\n\ndef counts(text):\n    return {\n        \"GPT-4\": len(gpt4.encode(text)),\n        \"GPT-6.2\": len(gpt6.encode(text)),\n        \"Gemma 4\": len(gemma.encode(text, add_special_tokens=False).ids),\n    }\n\n\nfor english, hindi in PAIRS:\n    en, hi = counts(english), counts(hindi)\n    print(english)\n    print(hindi)\n    print(f\"   {'':9}{'English':>8}{'Hindi':>7}\")\n    for name in en:\n        print(f\"   {name:9}{en[name]:8}{hi[name]:7}   Hindi vs English: {hi[name] / en[name]:.1f}x\")\n    print()"}, {"label": "Run it", "lang": "bash", "code": "uv run token_tax.py"}];
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? "Copied" : "Select the code to copy";
+  setTimeout(() => { btn.textContent = "Copy"; }, ok ? 1500 : 3000);
+}
+const main = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "step";
+  el.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="head"><span class="label"></span><button>Copy</button></div><pre><code></code></pre>`;
+  el.querySelector(".label").textContent = s.label;
+  const code = el.querySelector("code");
+  code.textContent = s.code;
+  if (s.lang !== "plaintext") code.className = "language-" + s.lang;
+  el.querySelector("button").addEventListener("click", e => copyText(s.code, e.target));
+  main.appendChild(el);
+});
+try { if (window.hljs) document.querySelectorAll("code[class]").forEach(c => hljs.highlightElement(c)); } catch (e) {}
+const fs = document.getElementById("fs");
+fs.addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { fs.textContent = "Full screen blocked here"; });
+  } catch (e) { fs.textContent = "Full screen blocked here"; }
+});
+document.addEventListener("fullscreenchange", () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+</script>
+</body>
+</html>
