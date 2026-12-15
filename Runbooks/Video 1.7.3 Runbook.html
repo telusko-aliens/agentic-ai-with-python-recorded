@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 1.7.3 Runbook</title>
+<meta name="claude:search" content="A dark, on-screen runbook for recording one course video. Every command and code block appears in script order as a numbered step with a short label and a Copy button, sized to be read on a shared screen. Like a terminal cheat sheet or a shot list of commands.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* On-screen runbook: one dark column of numbered steps, built to be shared on camera. Single theme by choice. */
+:root {
+  --bg: #0b0e14; --panel: #121826; --line: #1f2633; --ink: #e6e9ef; --muted: #8b95a7; --accent: #6ea8ff;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.title span { color: var(--accent); }
+main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 80px; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 10px 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.num { font: 700 22px/1.4 var(--font-mono); color: var(--accent); }
+.head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.label { font-size: 21px; font-weight: 600; line-height: 1.4; }
+pre { grid-column: 2; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; overflow-x: auto; font: 19px/1.6 var(--font-mono); color: var(--ink); }
+button { font: 600 14px var(--font-body); padding: 7px 14px; border-radius: 7px; border: 1px solid #2b3445; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { color: var(--accent); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hljs-keyword, .hljs-built_in, .hljs-meta { color: #ff7b72; }
+.hljs-string { color: #a5d6ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
+.hljs-title, .hljs-title.function_ { color: #d2a8ff; }
+.hljs-attr, .hljs-variable, .hljs-section { color: #ffa657; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } pre { grid-column: 1; font-size: 15px; } .label { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><p class="title"><span>Runbook</span> · 1.7.3 One Model Name, Two Engines: Why My Mac Never Forgot</p><button id="fs">Full screen</button></div></header>
+<main id="steps"></main>
+<script>
+const STEPS = [{"label": "Before recording: unload both models", "lang": "bash", "code": "ollama stop gemma4:e2b\nollama stop gemma4:e2b-it-q4_K_M\nollama ps"}, {"label": "forget_chat.py as it starts this video (200 questions, plain gemma4:e2b)", "lang": "python", "code": "import httpx\n\nURL = \"http://localhost:11434/api/chat\"   # Ollama's own chat API\n\n# First, we tell the model our name\nchat = [\n    {\"role\": \"user\", \"content\": \"Hi! My name is Navin and I teach Java.\"},\n    {\"role\": \"assistant\", \"content\": \"Nice to meet you, Navin!\"},\n]\n\n# Then a long chat: more questions and answers\nfor n in range(1, 201):\n    chat.append({\"role\": \"user\", \"content\": f\"What is {n} times 7?\"})\n    chat.append({\"role\": \"assistant\", \"content\": f\"{n} times 7 is {n * 7}.\"})\n\n# Last question: does it still know us?\nchat.append({\"role\": \"user\", \"content\": \"What is my name?\"})\n\nresponse = httpx.post(URL, timeout=300, json={\n    \"model\": \"gemma4:e2b\",\n    \"messages\": chat,\n    \"stream\": False,\n    \"think\": False,                                   # just answer, no thinking first\n    \"options\": {\"num_ctx\": 4096, \"temperature\": 0},   # the context window: 4,096 tokens\n})\ndata = response.json()\nprint(\"Messages sent:\", len(chat))\nprint(\"Tokens read:  \", f\"{data['prompt_eval_count']:,}\")\nprint(\"Answer:       \", data[\"message\"][\"content\"])\nprint(\"Stopped:      \", data[\"done_reason\"])"}, {"label": "Run it on the Mac (gemma4:e2b, 200 questions)", "lang": "bash", "code": "uv run forget_chat.py"}, {"label": "What is loaded: read CONTEXT and RUNNER", "lang": "bash", "code": "ollama ps"}, {"label": "Get the pinned build", "lang": "bash", "code": "ollama pull gemma4:e2b-it-q4_K_M"}, {"label": "The model line becomes", "lang": "python", "code": "    \"model\": \"gemma4:e2b-it-q4_K_M\","}, {"label": "Run it again", "lang": "bash", "code": "uv run forget_chat.py"}, {"label": "Two engines now", "lang": "bash", "code": "ollama ps"}];
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? "Copied" : "Select the code to copy";
+  setTimeout(() => { btn.textContent = "Copy"; }, ok ? 1500 : 3000);
+}
+const main = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "step";
+  el.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="head"><span class="label"></span><button>Copy</button></div><pre><code></code></pre>`;
+  el.querySelector(".label").textContent = s.label;
+  const code = el.querySelector("code");
+  code.textContent = s.code;
+  if (s.lang !== "plaintext") code.className = "language-" + s.lang;
+  el.querySelector("button").addEventListener("click", e => copyText(s.code, e.target));
+  main.appendChild(el);
+});
+try { if (window.hljs) document.querySelectorAll("code[class]").forEach(c => hljs.highlightElement(c)); } catch (e) {}
+const fs = document.getElementById("fs");
+fs.addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { fs.textContent = "Full screen blocked here"; });
+  } catch (e) { fs.textContent = "Full screen blocked here"; }
+});
+document.addEventListener("fullscreenchange", () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+</script>
+</body>
+</html>
