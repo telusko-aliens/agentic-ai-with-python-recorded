@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost and Latency: Runbook</title>
+<meta name="claude:search" content="A dark, on-screen runbook for recording one course video. Every command and code block appears in script order as a numbered step with a short label and a Copy button, sized to be read on a shared screen. Like a terminal cheat sheet or a shot list of commands.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* On-screen runbook: one dark column of numbered steps, built to be shared on camera. Single theme by choice. */
+:root {
+  --bg: #0b0e14; --panel: #121826; --line: #1f2633; --ink: #e6e9ef; --muted: #8b95a7; --accent: #6ea8ff;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.title span { color: var(--accent); }
+main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 80px; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 10px 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.num { font: 700 22px/1.4 var(--font-mono); color: var(--accent); }
+.head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.label { font-size: 21px; font-weight: 600; line-height: 1.4; }
+pre { grid-column: 2; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; overflow-x: auto; font: 19px/1.6 var(--font-mono); color: var(--ink); }
+button { font: 600 14px var(--font-body); padding: 7px 14px; border-radius: 7px; border: 1px solid #2b3445; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { color: var(--accent); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hljs-keyword, .hljs-built_in, .hljs-meta { color: #ff7b72; }
+.hljs-string { color: #a5d6ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
+.hljs-title, .hljs-title.function_ { color: #d2a8ff; }
+.hljs-attr, .hljs-variable, .hljs-section { color: #ffa657; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } pre { grid-column: 1; font-size: 15px; } .label { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><p class="title"><span>Runbook</span> · Cost and Latency: What You Pay For, and Prompt Caching</p><button id="fs">Full screen</button></div></header>
+<main id="steps"></main>
+<script>
+const STEPS = [{"label": "New file: menu_bot.py", "lang": "python", "code": "import time\n\nimport httpx\n\nURL = \"http://localhost:11434/api/chat\"\nMENU = f\"Menu loaded at {time.strftime('%H:%M:%S')}\\n\" + open(\"menu.txt\").read()\nQUESTIONS = [\"How much is the Punjabi Thali?\"]\n\nfor question in QUESTIONS:\n    prompt = MENU + \"\\n\\n\" + question                # the menu first, the question last\n    data = httpx.post(URL, timeout=300, json={\n        \"model\": \"gemma4:e2b-it-q4_K_M\",\n        \"messages\": [{\"role\": \"user\", \"content\": prompt}],\n        \"stream\": False,\n        \"think\": False,                              # just answer\n        \"options\": {\"temperature\": 0},\n    }).json()\n    cached = data.get(\"prompt_eval_cached_count\", 0)\n    print(\"Q:\", question)\n    print(\"A:\", data[\"message\"][\"content\"].strip().split(\"\\n\")[0][:70])\n    print(f\"   read  {data['prompt_eval_count']:,} tokens ({cached:,} from cache) in {data['prompt_eval_duration'] / 1e9:.2f} s\")\n    print(f\"   wrote {data['eval_count']:,} tokens in {data['eval_duration'] / 1e9:.2f} s\")"}, {"label": "Run it", "lang": "bash", "code": "uv run menu_bot.py"}, {"label": "menu_bot.py: the QUESTIONS line becomes (one open question)", "lang": "python", "code": "QUESTIONS = [\"Tell me about your thalis.\"]"}, {"label": "Run it again", "lang": "bash", "code": "uv run menu_bot.py"}, {"label": "menu_bot.py: the whole prompt line becomes (Riya's rule)", "lang": "python", "code": "    prompt = MENU + \"\\n\\nAnswer in at most 50 words.\\n\\n\" + question"}, {"label": "Run it again", "lang": "bash", "code": "uv run menu_bot.py"}, {"label": "menu_bot.py: the QUESTIONS line becomes (three customers)", "lang": "python", "code": "QUESTIONS = [\"How much is the Punjabi Thali?\", \"How much is the Masala Dosa?\", \"How much is the Gulab Jamun?\"]"}, {"label": "Run it again", "lang": "bash", "code": "uv run menu_bot.py"}, {"label": "menu_bot.py: the whole prompt line becomes (the question first)", "lang": "python", "code": "    prompt = question + \"\\n\\nAnswer in at most 50 words.\\n\\n\" + MENU"}, {"label": "Run it again", "lang": "bash", "code": "uv run menu_bot.py"}, {"label": "New file: cloud_bot.py", "lang": "python", "code": "import os\nimport time\n\nfrom dotenv import load_dotenv\nfrom openai import OpenAI\n\nload_dotenv()                                        # reads OPENROUTER_API_KEY from .env\nclient = OpenAI(base_url=\"https://openrouter.ai/api/v1\", api_key=os.getenv(\"OPENROUTER_API_KEY\"))\n\nMENU = f\"Menu loaded at {time.strftime('%H:%M:%S')}\\n\" + open(\"menu.txt\").read()\nQUESTIONS = [\"How much is the Punjabi Thali?\", \"How much is the Masala Dosa?\", \"How much is the Gulab Jamun?\"]\n\nfor question in QUESTIONS:\n    response = client.chat.completions.create(\n        model=\"openai/gpt-6.2-sol\",\n        messages=[{\"role\": \"user\", \"content\": MENU + \"\\n\\n\" + question}],\n        max_tokens=40,\n        extra_body={\"provider\": {\"only\": [\"openai\"]}},   # keep every call with one company\n    )\n    usage = response.usage                           # the bill for this call\n    cached = usage.prompt_tokens_details.cached_tokens or 0\n    print(\"Q:\", question)\n    print(\"A:\", (response.choices[0].message.content or \"\").strip().split(\"\\n\")[0][:70])\n    print(f\"   read  {usage.prompt_tokens:,} tokens ({cached:,} from cache) | bill ${usage.cost:.6f}\")"}, {"label": "Run it", "lang": "bash", "code": "uv run cloud_bot.py"}, {"label": "cloud_bot.py: the whole messages line becomes (the menu in its own message)", "lang": "python", "code": "        messages=[{\"role\": \"system\", \"content\": MENU}, {\"role\": \"user\", \"content\": question}],"}, {"label": "Run it again", "lang": "bash", "code": "uv run cloud_bot.py"}];
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? "Copied" : "Select the code to copy";
+  setTimeout(() => { btn.textContent = "Copy"; }, ok ? 1500 : 3000);
+}
+const main = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "step";
+  el.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="head"><span class="label"></span><button>Copy</button></div><pre><code></code></pre>`;
+  el.querySelector(".label").textContent = s.label;
+  const code = el.querySelector("code");
+  code.textContent = s.code;
+  if (s.lang !== "plaintext") code.className = "language-" + s.lang;
+  el.querySelector("button").addEventListener("click", e => copyText(s.code, e.target));
+  main.appendChild(el);
+});
+try { if (window.hljs) document.querySelectorAll("code[class]").forEach(c => hljs.highlightElement(c)); } catch (e) {}
+const fs = document.getElementById("fs");
+fs.addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { fs.textContent = "Full screen blocked here"; });
+  } catch (e) { fs.textContent = "Full screen blocked here"; }
+});
+document.addEventListener("fullscreenchange", () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+</script>
+</body>
+</html>
