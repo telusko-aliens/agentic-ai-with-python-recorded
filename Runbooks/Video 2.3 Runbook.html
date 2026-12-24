@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 2.3 Runbook</title>
+<meta name="claude:search" content="A dark, on-screen runbook for recording one course video. Every command and code block appears in script order as a numbered step with a short label and a Copy button, sized to be read on a shared screen. Like a terminal cheat sheet or a shot list of commands.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* On-screen runbook: one dark column of numbered steps, built to be shared on camera. Single theme by choice. */
+:root {
+  --bg: #0b0e14; --panel: #121826; --line: #1f2633; --ink: #e6e9ef; --muted: #8b95a7; --accent: #6ea8ff;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.title span { color: var(--accent); }
+main { max-width: 1240px; margin: 0 auto; padding: 8px 24px 80px; }
+.step { display: grid; grid-template-columns: 52px 1fr; gap: 10px 14px; padding: 22px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.num { font: 700 22px/1.4 var(--font-mono); color: var(--accent); }
+.head { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.label { font-size: 21px; font-weight: 600; line-height: 1.4; }
+pre { grid-column: 2; margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; overflow-x: auto; font: 19px/1.6 var(--font-mono); color: var(--ink); }
+button { font: 600 14px var(--font-body); padding: 7px 14px; border-radius: 7px; border: 1px solid #2b3445; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover { color: var(--accent); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hljs-keyword, .hljs-built_in, .hljs-meta { color: #ff7b72; }
+.hljs-string { color: #a5d6ff; }
+.hljs-comment { color: #8b949e; }
+.hljs-number, .hljs-literal { color: #79c0ff; }
+.hljs-title, .hljs-title.function_ { color: #d2a8ff; }
+.hljs-attr, .hljs-variable, .hljs-section { color: #ffa657; }
+@media (max-width: 640px) { .step { grid-template-columns: 1fr; } pre { grid-column: 1; font-size: 15px; } .label { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header><div class="bar"><p class="title"><span>Runbook</span> · The self-healing loop</p><button id="fs">Full screen</button></div></header>
+<main id="steps"></main>
+<script>
+const STEPS = [{"label": "Part A: check_orders.py (whole file)", "lang": "python", "code": "# check_orders.py: Riya checks every order before it goes to the kitchen\nfrom pydantic import BaseModel\n\nfrom llm import ask_typed\n\n# The dish names from menu.txt, and the areas Tiffin Rocket (made up) delivers to\nMENU = [line.split(\":\")[0] for line in open(\"menu.txt\") if \": \" in line and \"rupees\" in line]\nAREAS = [\"Baner\", \"Aundh\", \"Kothrud\", \"Hinjewadi\", \"Viman Nagar\"]\nMENU_LINES = \"Menu: \" + \", \".join(MENU) + \".\\nWe deliver to: \" + \", \".join(AREAS) + \".\"\n\n\nclass Item(BaseModel):\n    dish: str\n    quantity: int | None      # None: the customer did not say\n\n\nclass Order(BaseModel):\n    items: list[Item]\n    area: str | None\n    time: str | None\n\n\ndef check_order(order):\n    \"\"\"Riya's rules. Returns what is wrong, or None when the order is fine.\"\"\"\n    problems = [f\"'{item.dish}' is not a dish on the menu.\"\n                for item in order.items if item.dish not in MENU]\n    if order.area is not None and order.area not in AREAS:\n        problems.append(f\"'{order.area}' is not an area we deliver to.\")\n    return \" \".join(problems) or None\n\n\ndef show(order):\n    \"\"\"The order on one line: the dishes, then every other field except the time.\"\"\"\n    dishes = \", \".join(f\"{item.quantity} x {item.dish}\" for item in order.items) or \"NO DISHES\"\n    rest = order.model_dump(exclude={\"items\", \"time\"})\n    return dishes + \" | \" + \" | \".join(f\"{name}: {value}\" for name, value in rest.items())\n\n\n# Six chat messages from today's \"order\" pile at Tiffin Rocket (made up)\nMESSAGES = [\n    \"2 Masala Dosa and 1 Filter Coffee to Aundh by 8 pm pls\",\n    \"2 idli and a coffee, Baner, 9 am tomorrow\",\n    \"2 idli plate, 1 filter coffee. Aundh. pls fast anna\",\n    \"1 paneer pizza to Aundh\",\n    \"2 biryani, Kothrud, 9 pm\",\n    \"Wakad, 2 butter naan 1 dal makhani, 8:30 pm\",\n]\n\nPROMPT = \"Turn the customer's message into an order for the kitchen.\"\n\nfor message in MESSAGES:\n    print(message)\n    messages = [{\"role\": \"developer\", \"content\": PROMPT},\n                {\"role\": \"user\", \"content\": message}]\n    order = ask_typed(messages, Order)\n    print(\"   \", show(order), \"|\", check_order(order) or \"ok\")"}, {"label": "Part A: in the terminal, run check_orders.py", "lang": "bash", "code": "uv run check_orders.py"}, {"label": "Part B: in check_orders.py, the loop", "lang": "python", "code": "    for attempt in [1, 2, 3]:\n        order = ask_typed(messages, Order)\n        problem = check_order(order)\n        print(\"    try\", attempt, \"|\", show(order), \"|\", problem or \"ok\")\n        if problem is None:\n            break\n        messages.append({\"role\": \"assistant\", \"content\": order.model_dump_json()})\n        messages.append({\"role\": \"user\", \"content\": problem + \"\\n\" + MENU_LINES})\n    if problem:\n        print(\"    3 tries, still wrong: a person takes over\")"}, {"label": "Part B: in the terminal, run check_orders.py", "lang": "bash", "code": "uv run check_orders.py"}, {"label": "Part B: in check_orders.py, the shorter line", "lang": "python", "code": "        messages.append({\"role\": \"user\", \"content\": problem})"}, {"label": "Part B: in the terminal, run check_orders.py", "lang": "bash", "code": "uv run check_orders.py"}, {"label": "Part C: check_orders.py, the whole new file (paste over everything)", "lang": "python", "code": "# check_orders.py: Riya checks every order before it goes to the kitchen\nfrom pydantic import BaseModel\n\nfrom llm import ask_typed\n\n# The dish names from menu.txt, and the areas Tiffin Rocket (made up) delivers to\nMENU = [line.split(\":\")[0] for line in open(\"menu.txt\") if \": \" in line and \"rupees\" in line]\nAREAS = [\"Baner\", \"Aundh\", \"Kothrud\", \"Hinjewadi\", \"Viman Nagar\"]\nMENU_LINES = \"Menu: \" + \", \".join(MENU) + \".\\nWe deliver to: \" + \", \".join(AREAS) + \".\"\n\n\nclass Item(BaseModel):\n    dish: str\n    quantity: int | None      # None: the customer did not say\n\n\nclass Order(BaseModel):\n    items: list[Item]\n    area: str | None\n    time: str | None\n    ask_customer: str | None  # a question for the customer, or None\n\n\ndef check_order(order):\n    \"\"\"Riya's rules. Returns what is wrong, or None when the order is fine.\"\"\"\n    if order.ask_customer:\n        return None           # a question for the customer: a person takes over\n    problems = [f\"'{item.dish}' is not a dish on the menu.\"\n                for item in order.items if item.dish not in MENU]\n    if order.area is not None and order.area not in AREAS:\n        problems.append(f\"'{order.area}' is not an area we deliver to.\")\n    return \" \".join(problems) or None\n\n\ndef show(order):\n    \"\"\"The order on one line: the dishes, then every other field except the time.\"\"\"\n    dishes = \", \".join(f\"{item.quantity} x {item.dish}\" for item in order.items) or \"NO DISHES\"\n    rest = order.model_dump(exclude={\"items\", \"time\"})\n    return dishes + \" | \" + \" | \".join(f\"{name}: {value}\" for name, value in rest.items())\n\n\n# Six chat messages from today's \"order\" pile at Tiffin Rocket (made up)\nMESSAGES = [\n    \"2 Masala Dosa and 1 Filter Coffee to Aundh by 8 pm pls\",\n    \"2 idli and a coffee, Baner, 9 am tomorrow\",\n    \"2 idli plate, 1 filter coffee. Aundh. pls fast anna\",\n    \"1 paneer pizza to Aundh\",\n    \"2 biryani, Kothrud, 9 pm\",\n    \"Wakad, 2 butter naan 1 dal makhani, 8:30 pm\",\n]\n\nPROMPT = (\"Turn the customer's message into an order for the kitchen.\\n\\n\"\n          + MENU_LINES + \"\\n\\n\"\n          \"If a dish is not on the menu, if the customer could mean more than one dish \"\n          \"on the menu, or if we do not deliver to the area, do not guess. \"\n          \"Write a short question for the customer in ask_customer. \"\n          \"If nothing needs asking, ask_customer is null.\")\n\nfor message in MESSAGES:\n    print(message)\n    messages = [{\"role\": \"developer\", \"content\": PROMPT},\n                {\"role\": \"user\", \"content\": message}]\n    for attempt in [1, 2, 3]:\n        order = ask_typed(messages, Order)\n        problem = check_order(order)\n        print(\"    try\", attempt, \"|\", show(order), \"|\", problem or \"ok\")\n        if problem is None:\n            break\n        messages.append({\"role\": \"assistant\", \"content\": order.model_dump_json()})\n        messages.append({\"role\": \"user\", \"content\": problem})\n    if problem:\n        print(\"    3 tries, still wrong: a person takes over\")"}, {"label": "Part C: in the terminal, run check_orders.py", "lang": "bash", "code": "uv run check_orders.py"}, {"label": "Part C: in llm.py, the new ask_typed", "lang": "python", "code": "def ask_typed(messages, form, effort=\"none\", model=MODEL, check=None, tries=3):\n    \"\"\"Send the messages and a form (a Pydantic class). Return the form, filled in by the model.\n    With a check (it returns what is wrong, or None): on a problem, send it back and ask again,\n    at most `tries` calls in all. Returns None when the last try is still wrong.\"\"\"\n    messages = list(messages)      # our own copy: we add to it\n    for attempt in range(tries):\n        reply = client.chat.completions.parse(model=model, messages=messages,\n                                              response_format=form, reasoning_effort=effort)\n        answer = reply.choices[0].message\n        if answer.refusal:             # the model said no, so there is no form to return\n            raise RuntimeError(\"The model refused: \" + answer.refusal)\n        problem = check(answer.parsed) if check else None\n        if problem is None:\n            return answer.parsed\n        messages.append({\"role\": \"assistant\", \"content\": answer.content})\n        messages.append({\"role\": \"user\", \"content\": problem})\n    return None"}, {"label": "Part C: in check_orders.py, the two lines", "lang": "python", "code": "    order = ask_typed(messages, Order, check=check_order)\n    print(\"   \", show(order) if order else \"3 tries, still wrong: a person takes over\")"}, {"label": "Part C: in the terminal, run check_orders.py", "lang": "bash", "code": "uv run check_orders.py"}];
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  btn.textContent = ok ? "Copied" : "Select the code to copy";
+  setTimeout(() => { btn.textContent = "Copy"; }, ok ? 1500 : 3000);
+}
+const main = document.getElementById("steps");
+STEPS.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "step";
+  el.innerHTML = `<div class="num">${String(i + 1).padStart(2, "0")}</div><div class="head"><span class="label"></span><button>Copy</button></div><pre><code></code></pre>`;
+  el.querySelector(".label").textContent = s.label;
+  const code = el.querySelector("code");
+  code.textContent = s.code;
+  if (s.lang !== "plaintext") code.className = "language-" + s.lang;
+  el.querySelector("button").addEventListener("click", e => copyText(s.code, e.target));
+  main.appendChild(el);
+});
+try { if (window.hljs) document.querySelectorAll("code[class]").forEach(c => hljs.highlightElement(c)); } catch (e) {}
+const fs = document.getElementById("fs");
+fs.addEventListener("click", () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { fs.textContent = "Full screen blocked here"; });
+  } catch (e) { fs.textContent = "Full screen blocked here"; }
+});
+document.addEventListener("fullscreenchange", () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+</script>
+</body>
+</html>

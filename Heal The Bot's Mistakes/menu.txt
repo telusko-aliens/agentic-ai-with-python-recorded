@@ -1,0 +1,147 @@
+Tiffin Rocket: menu and delivery details.
+Answer customer questions from this text only.
+
+THALIS (a full meal on one plate)
+Punjabi Thali: 180 rupees. Medium spicy. Paneer curry, dal, two rotis, rice, salad.
+Gujarati Thali: 170 rupees. Mild. Three vegetables, kadhi, rotis, rice, one sweet.
+South Indian Thali: 160 rupees. Medium spicy. Sambar, rasam, two vegetables, rice, curd.
+Maharashtrian Thali: 165 rupees. Spicy. Usal, bhakri, rice, dal, thecha.
+Rajasthani Thali: 210 rupees. Spicy. Dal baati, gatte curry, rotis, churma.
+Bengali Fish Thali: 240 rupees. Medium spicy. Fish curry, dal, rice, fried vegetables.
+Chicken Thali: 230 rupees. Spicy. Chicken curry, dal, two rotis, rice.
+Jain Thali: 175 rupees. Mild. No onion, no garlic, no root vegetables.
+Mini Thali: 110 rupees. Mild. One vegetable, dal, two rotis.
+Maharaja Thali: 320 rupees. Medium spicy. Our biggest plate. Serves two.
+
+CURRIES (one bowl, serves one)
+Paneer Butter Masala: 190 rupees. Mild. Creamy tomato gravy.
+Palak Paneer: 180 rupees. Mild. Spinach gravy.
+Kadai Paneer: 185 rupees. Spicy. With capsicum and onion.
+Dal Tadka: 120 rupees. Mild. Yellow dal with garlic.
+Dal Makhani: 150 rupees. Mild. Black dal, cooked overnight.
+Chole: 130 rupees. Medium spicy. Chickpeas in a dark gravy.
+Rajma: 130 rupees. Mild. Kidney beans, home style.
+Aloo Gobi: 115 rupees. Mild. Potato and cauliflower, dry.
+Baingan Bharta: 125 rupees. Medium spicy. Smoked brinjal.
+Bhindi Fry: 120 rupees. Mild. Okra, dry.
+Veg Kolhapuri: 150 rupees. Spicy. Our spiciest vegetable dish.
+Malai Kofta: 185 rupees. Mild. Sweet and creamy.
+Butter Chicken: 240 rupees. Mild. Boneless, creamy gravy.
+Chicken Chettinad: 250 rupees. Spicy. With black pepper.
+Mutton Rogan Josh: 340 rupees. Medium spicy. Slow cooked.
+Egg Bhurji: 110 rupees. Medium spicy. Three eggs, scrambled.
+Goan Prawn Curry: 320 rupees. Medium spicy. With coconut milk.
+
+RICE AND BIRYANI
+Steamed Rice: 60 rupees. Mild. One bowl.
+Jeera Rice: 80 rupees. Mild. With cumin.
+Curd Rice: 90 rupees. Mild. Served cold.
+Lemon Rice: 90 rupees. Mild. With peanuts.
+Veg Pulao: 120 rupees. Mild. With peas and carrot.
+Hyderabadi Biryani: 260 rupees. Spicy. Chicken, with raita.
+Paneer Dum Biryani: 210 rupees. Medium spicy. With raita.
+Mushroom Fried Rice: 140 rupees. Medium spicy. Indo-Chinese style.
+
+BREADS
+Phulka: 12 rupees. Mild. Plain, no oil.
+Tandoori Roti: 20 rupees. Mild. Whole wheat.
+Butter Naan: 40 rupees. Mild. One piece.
+Garlic Kulcha: 55 rupees. Mild. One piece.
+Lachha Paratha: 45 rupees. Mild. Layered.
+Aloo Stuffed Paratha: 70 rupees. Medium spicy. With curd and pickle.
+Methi Thepla: 50 rupees. Mild. Two pieces.
+Puran Poli: 60 rupees. Mild. Sweet. One piece.
+Jowar Bhakri: 30 rupees. Mild. One piece.
+
+SOUTH INDIAN
+Idli Plate: 60 rupees. Mild. Three idlis with sambar.
+Medu Vada: 70 rupees. Mild. Two vadas with sambar.
+Plain Dosa: 80 rupees. Mild. With chutney and sambar.
+Masala Dosa: 110 rupees. Medium spicy. With potato filling.
+Onion Uttapam: 100 rupees. Medium spicy. Thick, with onion.
+Rava Upma: 70 rupees. Mild. With vegetables.
+Ven Pongal: 85 rupees. Mild. Rice and moong dal.
+Appam with Stew: 140 rupees. Mild. Two appams.
+
+SNACKS AND CHAAT
+Punjabi Samosa: 30 rupees. Medium spicy. Two pieces.
+Vada Pav: 25 rupees. Spicy. One piece.
+Pav Bhaji: 120 rupees. Medium spicy. Two pav.
+Misal Pav: 100 rupees. Spicy. Two pav.
+Kanda Poha: 50 rupees. Mild. Breakfast only.
+Sabudana Khichdi: 80 rupees. Mild. Good for fasting days.
+Pani Puri: 50 rupees. Spicy. Six pieces.
+Bhel: 60 rupees. Medium spicy. Dry or wet.
+Dahi Kachori: 70 rupees. Medium spicy. Two pieces.
+Khaman Dhokla: 60 rupees. Mild. Four pieces.
+Onion Pakoda: 70 rupees. Medium spicy. One plate.
+Paneer Kathi Roll: 110 rupees. Medium spicy. One roll.
+
+SWEETS
+Gulab Jamun: 60 rupees. Mild. Two pieces, served warm.
+Rasgulla: 60 rupees. Mild. Two pieces.
+Jalebi: 80 rupees. Mild. 100 grams.
+Gajar Halwa: 90 rupees. Mild. Winter only.
+Rice Kheer: 80 rupees. Mild. One bowl.
+Shrikhand: 85 rupees. Mild. One bowl.
+Motichoor Ladoo: 40 rupees. Mild. Two pieces.
+Kaju Katli: 150 rupees. Mild. 100 grams.
+
+INDO-CHINESE
+Veg Hakka Noodles: 130 rupees. Medium spicy. One plate.
+Schezwan Noodles: 140 rupees. Spicy. One plate.
+Gobi Manchurian: 130 rupees. Medium spicy. Dry or with gravy.
+Chilli Paneer: 170 rupees. Spicy. Dry or with gravy.
+Sweet Corn Soup: 80 rupees. Mild. One bowl.
+Hot and Sour Soup: 85 rupees. Spicy. One bowl.
+Veg Spring Roll: 100 rupees. Mild. Four pieces.
+Chicken Lollipop: 190 rupees. Spicy. Six pieces.
+
+TANDOOR
+Paneer Tikka: 190 rupees. Medium spicy. Six pieces, with mint chutney.
+Hara Bhara Kabab: 140 rupees. Mild. Spinach and peas. Six pieces.
+Tandoori Mushroom: 160 rupees. Medium spicy. Eight pieces.
+Chicken Malai Tikka: 230 rupees. Mild. Six pieces.
+Mutton Seekh Kabab: 280 rupees. Spicy. Four pieces.
+Tandoori Pomfret: 380 rupees. Medium spicy. One whole fish.
+
+BREAKFAST (8 to 11 in the morning)
+Aloo Puri: 90 rupees. Medium spicy. Four puris with potato curry.
+Bhature with Chana: 130 rupees. Medium spicy. Two bhature.
+Bread Omelette: 70 rupees. Mild. Two eggs.
+Moong Dal Chilla: 80 rupees. Mild. Two pieces, with green chutney.
+Thalipeeth: 75 rupees. Medium spicy. With white butter.
+Sheera: 50 rupees. Mild. Sweet semolina, one bowl.
+
+SALADS AND SIDES
+Green Salad: 50 rupees. Mild. Cucumber, tomato, onion, lemon.
+Boondi Raita: 50 rupees. Mild. One bowl.
+Roasted Papad: 15 rupees. Mild. One piece.
+Mixed Pickle: 10 rupees. Spicy. One spoon.
+Sprouts Bowl: 70 rupees. Mild. Steamed, with lemon.
+
+DRINKS
+Masala Chai: 20 rupees. Mild. One cup.
+Filter Coffee: 30 rupees. Mild. One cup.
+Sweet Lassi: 60 rupees. Mild. One glass.
+Chaas: 30 rupees. Mild. Buttermilk with cumin.
+Nimbu Pani: 30 rupees. Mild. Sweet or salted.
+Mango Milkshake: 90 rupees. Mild. Summer only.
+Kokum Sharbat: 50 rupees. Mild. One glass.
+Tender Coconut: 60 rupees. Mild. One piece.
+
+DELIVERY
+Open every day from 8 in the morning to 10 at night.
+We deliver to Baner, Aundh, Kothrud, Hinjewadi and Viman Nagar.
+Delivery is free above 300 rupees. Below that, delivery costs 30 rupees.
+Most orders arrive in 40 minutes.
+Every dish is vegetarian unless its name says chicken, mutton, egg, fish, pomfret, prawn or omelette.
+
+ORDERS
+You can order on our website or by message. We do not take orders by phone call.
+You can pay by UPI, by card, or by cash when the food arrives.
+You can cancel free of charge within 5 minutes of ordering. After that the kitchen has started.
+If something is missing or wrong, message us within one hour and we refund that dish.
+Tell us about any allergy when you order. Our kitchen uses nuts, milk and wheat.
+Party orders for more than 20 people need one day of notice.
+A monthly lunch plan gives you 22 Mini Thalis for 2,200 rupees.
